@@ -34,6 +34,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
     adduser www-data ckan-logs 
     adduser www-data ckan-data
     adduser datapusher ckan-data
+    adduser datapusher ckan-logs
 
 ## Create dir structure
 
