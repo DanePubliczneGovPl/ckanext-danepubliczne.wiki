@@ -39,9 +39,12 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     mkdir /var/log/ckan -m=775 # All logs go there [webserver, datapusher, celeryd]
     chown ckan:ckan-logs /var/log/ckan
+    ln -s /var/log/jetty/ /var/log/ckan/solr-jetty
+    chmod 755 /var/log/jetty
 
     sudo -u ckan mkdir /home/ckan/data -m=775
-    chown ckan:ckan-data /home/ckan/data
+    sudo -u ckan mkdir /home/ckan/data/archiver -m=775
+    chgrp -R ckan-data /home/ckan/data
 
 ## Install Python VirtualEnv
 :'see: http://simononsoftware.com/virtualenv-tutorial-part-2/'
@@ -56,6 +59,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
 ### CKAN + ckanext-danepubliczne
 
     su ckan
+    cd /home/ckan
     mkdir ~/.virtualenvs
     mkvirtualenv ckan -p /usr/bin/python2.7
     pip install -e git+https://github.com/DanePubliczneGovPl/ckan.git@release-v2.3#egg=ckan
@@ -72,101 +76,89 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     ln -s /home/ckan/.virtualenvs/ckan/src /home/ckan/src    
     pip install -r /home/ckan/src/ckan/requirements.txt
-    TODO other
-
+    pip install -r /home/ckan/src/ckanext-archiver/pip-requirements.txt 
+    pip install -r /home/ckan/src/ckanext-qa/pip-requirements.txt
+    
 ## Install datapusher in separate virtual env
 
    deactivate
-   mkvirtualenv datapusher
+   mkvirtualenv datapusher -p /usr/bin/python2.7
 
    pip install -e git+https://github.com/ckan/datapusher@0.0.6#egg=datapusher
    pip install -r /home/ckan/.virtualenvs/datapusher/src/datapusher/requirements.txt 
    deactivate
    workon ckan
 
-## TODO Create config files
+## Create config files
 
+:'Update config files residing in /home/ckan/src/ckanext-danepubliczne/config if you did not follow exactly this configuration'
+
+    cd /home/ckan/src/ckanext-danepubliczne/config
     sudo mkdir /etc/ckan
 
-    sudo cp /home/ckan/.virtualenvs/ckan/src/ckanext-danepubliczne/config/dev.ini.default /etc/ckan/prod.ini
+    cp prod.default.ini prod.ini
+    rm template.ini 2>/dev/null
+    paster make-config ckan template.ini > /dev/null # Creates unique values for some settings
+    grep beaker.session.secret template.ini >> prod.ini
+    grep app_instance_uuid template.ini >> prod.ini
 
+    echo 'Change generated files correting information at the end'
+    vim +/"Make sure following settings are correct" prod.ini
+
+    sudo cp prod.ini /etc/ckan/
+    sudo cp who.ini /etc/ckan/
+    sudo cp ckan.py /etc/ckan/
+    sudo cp celery-supervisor.conf /etc/supervisor/conf.d/ckan-celery.conf
+    sudo cp jetty /etc/default/jetty
+    sudo cp /home/ckan/src/ckan/ckan/config/solr/schema.xml /etc/solr/conf/schema.xml
+    sudo cp datapusher.apache2-4.conf /etc/apache2/sites-available/datapusher.conf
+    sudo cp ckan.conf /etc/apache2/sites-available/000-ckan.conf
+    sudo cp datapusher.wsgi /etc/ckan/
+    sudo cp datapusher_settings.py /etc/ckan/
+    
     # export CKAN_INI so it doesn't have to be specified on command line
+    export CKAN_INI=/etc/ckan/prod.ini
     echo 'export CKAN_INI=/etc/ckan/prod.ini' >> /home/ckan/.bashrc
-
-sudo cp /home/ckan/src/ckan/who.ini /etc/ckan/who.ini
-vim /etc/ckan/who.ini
-# [authenticators]
-#plugins =
-#    auth_tkt
-#ckanext.DanePubliczneGovPl.lib.authenticator:EmailPasswordAuthenticator
-
-# Edit CKAN config
-# TODO sed
-
-    sudo cp ckan/ckan/config/celery-supervisor.conf /etc/supervisor/conf.d/ckan-celery.conf
-
-    # Edit virtualenv and other settings
-    sudo vim /etc/supervisor/conf.d/ckan-celery.conf
-
-    # Jetty
-    sudo vim /etc/default/jetty
-    NO_START = 0
-    JETTY_HOST = 127.0.0.1
-    JETTY_PORT = 8983
-    JAVA_HOME=/opt/jdk/jdk1.8.0_31
-logs to /var/log/jetty/<date>.stderrout.log
-
-    # SOLR
-    sudo cp /home/ckan/src/ckan/ckan/config/solr/schema-2.0.xml /etc/solr/conf/schema.xml
 
     # Fix for Ubuntu 14.04
     sudo sh -c 'echo /usr/share/java/tomcat-coyote.jar >> /etc/jetty/start.config'
 
-sudo cp deployment/datapusher.apache2-4.conf /etc/apache2/sites-available/datapusher.conf
-### if apache 2.2: sudo cp deployment/datapusher.conf /etc/apache2/sites-available/datapusher.conf
-sudo cp deployment/datapusher.wsgi /etc/ckan/
-sudo cp deployment/datapusher_settings.py /etc/ckan/
-sudo vim /etc/ckan/datapusher.wsgi # '/usr/lib/ckan/datapusher/bin/activate_this.py' -> ‘/home/ckan/.virtualenvs/datapusher/bin/activate_this.py’
-sudo vim /etc/ckan/datapusher_settings.py # 'sqlite:////tmp/job_store.db' -> ‘sqlite:////home/ckan/data/datapusher.db’ +LOG_FILE = '/var/log/apache2/datapusher.ckan.log'
+    # open up port 8800 on Apache where the DataPusher accepts connections.
+    # make sure this line appear only once in /etc/apache2/ports.conf.
+    sudo sh -c 'echo "Listen 8800" >> /etc/apache2/ports.conf'
 
-#open up port 8800 on Apache where the DataPusher accepts connections.
-#make sure you only run these 2 functions once otherwise you will need
-#to manually edit /etc/apache2/ports.conf.
-sudo sh -c 'echo "Listen 8800" >> /etc/apache2/ports.conf'
-
-sudo a2ensite datapusher
-
-If page tracking enabled:
-@hourly /usr/lib/ckan/bin/paster --plugin=ckan tracking update -c /etc/ckan/production.ini && /usr/lib/ckan/bin/paster --plugin=ckan search-index rebuild -r -c /etc/ckan/production.ini
-TODO celery
-
+    sudo a2ensite 000-ckan
+    sudo a2ensite datapusher
+    sudo rm /etc/apache2/sites-enabled/000-default.conf > /dev/null
 
 ## Create database for CKAN & Datastore extension
 
+    echo 'By default password equals user name'
     sudo -u postgres createuser -S -D -R -P ckan
     sudo -u postgres createdb -O ckan ckan -E utf-8
 
     sudo -u postgres createuser -S -D -R -P -l datastore
     sudo -u postgres createdb -O ckan datastore -E utf-8
-    paster datastore set-permissions | sudo -u postgres psql --set ON_ERROR_STOP=1
-    
+
 ## Initialize DB
 
-   # TODO source or restart ckan session
-   paster db init
+   # SOLR has to be running
+   sudo service jetty start
+   paster --plugin=ckan datastore set-permissions | sudo -u postgres psql --set ON_ERROR_STOP=1
+   paster --plugin=ckan db init
 
+## Start webserver, crons and others
 
-## Start webserver and others
+    # Webserver
+    sudo apachectl restart
 
     # Celery tasks run by supervisor
     sudo supervisorctl reread
     sudo supervisorctl update
 
-    # Jetty running SOLR
-    sudo service jetty start
+    # Page tracking
+    sudo sh -c 'echo "@hourly ckan paster --plugin=ckan tracking update && paster --plugin=ckan search-index rebuild -r" > /etc/cron.d/ckan-tracking'
 
 ## Cleaning
     # Remove ckan from sudo
     sudo deluser ckan sudo
-    
-    
