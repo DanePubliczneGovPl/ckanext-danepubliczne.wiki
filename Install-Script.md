@@ -64,7 +64,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
     mkdir ~/.virtualenvs
     mkvirtualenv ckan -p /usr/bin/python2.7
     pip install -e git+https://github.com/DanePubliczneGovPl/ckan.git@release-v2.3#egg=ckan
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-danepubliczne@master#egg=ckanext-danepubliczne
+    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-danepubliczne@release/0.1.1#egg=ckanext-danepubliczne
 
 ### Extra plugins
 
