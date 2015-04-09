@@ -85,7 +85,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
    deactivate
    mkvirtualenv datapusher -p /usr/bin/python2.7
 
-   pip install -e git+https://github.com/DanePubliczneGovPl/datapusher@master#egg=datapusher
+   pip install -e git+https://github.com/DanePubliczneGovPl/datapusher@develop#egg=datapusher
    pip install -r /home/ckan/.virtualenvs/datapusher/src/datapusher/requirements.txt 
    deactivate
    workon ckan
