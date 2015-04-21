@@ -82,13 +82,13 @@ It's advised to run script partly to handle errors that may come up due to diffe
     
 ## Install datapusher in separate virtual env
 
-   deactivate
-   mkvirtualenv datapusher -p /usr/bin/python2.7
+    deactivate
+    mkvirtualenv datapusher -p /usr/bin/python2.7
 
-   pip install -e git+https://github.com/DanePubliczneGovPl/datapusher@develop#egg=datapusher
-   pip install -r /home/ckan/.virtualenvs/datapusher/src/datapusher/requirements.txt 
-   deactivate
-   workon ckan
+    pip install -e git+https://github.com/DanePubliczneGovPl/datapusher@develop#egg=datapusher
+    pip install -r /home/ckan/.virtualenvs/datapusher/src/datapusher/requirements.txt 
+    deactivate
+    workon ckan
 
 ## Create config files
 
@@ -143,10 +143,9 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
 ## Initialize DB
 
-   # SOLR has to be running
-   sudo service jetty start
-   paster --plugin=ckan datastore set-permissions | sudo -u postgres psql --set ON_ERROR_STOP=1
-   paster --plugin=ckan db init
+    sudo service jetty start
+    paster --plugin=ckan datastore set-permissions | sudo -u postgres psql --set ON_ERROR_STOP=1
+    paster --plugin=ckan db init
 
 ## Start webserver, crons and others
 
