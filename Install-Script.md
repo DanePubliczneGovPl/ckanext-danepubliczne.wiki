@@ -146,6 +146,19 @@ It's advised to run script partly to handle errors that may come up due to diffe
     paster --plugin=ckan datastore set-permissions | sudo -u postgres psql --set ON_ERROR_STOP=1
     paster --plugin=ckan db init
 
+## Install piwik
+
+    sudo apt-get -y install unzip libapache2-mod-php5 php5 php5-mysql mysql-server
+
+    cd /home/ckan
+    wget http://builds.piwik.org/piwik.zip
+    unzip piwik.zip
+    rm "How to install Piwik.html" piwik.zip
+
+    cd piwik
+    sudo chgrp -R www-data tmp config
+    sudo chmod g+w -R tmp config
+
 ## Start webserver, crons and others
 
     # Webserver
@@ -159,10 +172,14 @@ It's advised to run script partly to handle errors that may come up due to diffe
     sudo sh -c 'echo "@hourly ckan paster --plugin=ckan tracking update && paster --plugin=ckan search-index rebuild -r" > /etc/cron.d/ckan-tracking'
 
 ## Initialize
+
     # Use this api-key to import data (optionally)
     sudo -u postgres psql -d ckan -c "SELECT apikey FROM public.user WHERE name = 'danepubliczne.gov.pl';"
 
+    # TODO open http://stats.danepubliczne.gov.pl and configure piwik
+
 ## Cleaning
+
     # Lock password access & remove ckan from sudo
     sudo usermod --lock ckan
     sudo deluser ckan sudo
