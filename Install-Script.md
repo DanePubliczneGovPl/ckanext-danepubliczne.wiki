@@ -11,8 +11,8 @@ It's advised to run script partly to handle errors that may come up due to diffe
 ## Install required packages
 
     apt-get update
-    apt-get install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor
-    apt-get install apache2 libapache2-mod-wsgi # If using apache
+    apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor
+    apt-get -y install apache2 libapache2-mod-wsgi # If using apache
 
     # Install Oracle JDK
     wget --no-check-certificate --no-cookies --header "Cookie: oraclelicense=accept-securebackup-cookie" http://download.oracle.com/otn-pub/java/jdk/8u31-b13/server-jre-8u31-linux-x64.tar.gz
@@ -103,7 +103,6 @@ It's advised to run script partly to handle errors that may come up due to diffe
     grep beaker.session.secret template.ini >> prod.ini
     grep app_instance_uuid template.ini >> prod.ini
 
-    echo 'Change generated files correting information at the end'
     vim +/"Make sure following settings are correct" prod.ini
 
     sudo cp prod.ini /etc/ckan/
@@ -127,6 +126,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
     # open up port 8800 on Apache where the DataPusher accepts connections.
     # make sure this line appear only once in /etc/apache2/ports.conf.
     sudo sh -c 'echo "Listen 8800" >> /etc/apache2/ports.conf'
+    sudo sh -c 'echo "ServerName danepubliczne.gov.pl" >> /etc/apache2/apache2.conf'
 
     sudo a2ensite 000-ckan
     sudo a2ensite datapusher
@@ -134,11 +134,10 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
 ## Create database for CKAN & Datastore extension
 
-    echo 'By default password equals user name'
-    sudo -u postgres createuser -S -D -R -P ckan
+    sudo -u postgres psql -c "CREATE USER ckan WITH PASSWORD 'ckan';"
     sudo -u postgres createdb -O ckan ckan -E utf-8
 
-    sudo -u postgres createuser -S -D -R -P -l datastore
+    sudo -u postgres psql -c "CREATE USER datastore WITH PASSWORD 'datastore';"
     sudo -u postgres createdb -O ckan datastore -E utf-8
 
 ## Initialize DB
@@ -159,6 +158,11 @@ It's advised to run script partly to handle errors that may come up due to diffe
     # Page tracking
     sudo sh -c 'echo "@hourly ckan paster --plugin=ckan tracking update && paster --plugin=ckan search-index rebuild -r" > /etc/cron.d/ckan-tracking'
 
+## Initialize
+    # Use this api-key to import data (optionally)
+    sudo -u postgres psql -d ckan -c "SELECT apikey FROM public.user WHERE name = 'danepubliczne.gov.pl';"
+
 ## Cleaning
-    # Remove ckan from sudo
+    # Lock password access & remove ckan from sudo
+    sudo usermod --lock ckan
     sudo deluser ckan sudo
