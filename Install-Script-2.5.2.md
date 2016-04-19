@@ -17,11 +17,11 @@ It's advised to run script partly to handle errors that may come up due to diffe
     apt-get -y install apache2 libapache2-mod-wsgi # If using apache
 
     # Install Oracle JDK
-    wget --no-check-certificate --no-cookies --header "Cookie: oraclelicense=accept-securebackup-cookie" http://download.oracle.com/otn-pub/java/jdk/8u31-b13/server-jre-8u31-linux-x64.tar.gz
+    wget --no-check-certificate --no-cookies --header "Cookie: oraclelicense=accept-securebackup-cookie" http://download.oracle.com/otn-pub/java/jdk/8u77-b03/server-jre-8u77-linux-x64.tar.gz
     mkdir /opt/jdk
-    tar -zxvf server-jre-8u31-linux-x64.tar.gz -C /opt/jdk
-    update-alternatives --install /usr/bin/java java /opt/jdk/jdk1.8.0_31/bin/java 4108031
-    rm server-jre-8u31-linux-x64.tar.gz
+    tar -zxvf server-jre-8u77-linux-x64.tar.gz -C /opt/jdk
+    update-alternatives --install /usr/bin/java java /opt/jdk/jdk1.8.0_77/bin/java 4108077
+    rm server-jre-8u77-linux-x64.tar.gz
     
 
 ## Create users and groups [run as root]
@@ -60,22 +60,20 @@ It's advised to run script partly to handle errors that may come up due to diffe
 ## Create virtual env for ckan, download all plugins
    
 ### CKAN + ckanext-danepubliczne
-:' TODO: ckan release-v2.5.2'
+:' TODO: create ckanext-danepubliczne containing config files'
 
     su ckan
     cd /home/ckan
     mkdir ~/.virtualenvs
     mkvirtualenv ckan -p /usr/bin/python2.7
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckan.git@release-v2.3#egg=ckan
+    pip install -e git+https://github.com/ckan/ckan.git@release-v2.5.2#egg=ckan
     pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-danepubliczne@release/0.1.1#egg=ckanext-danepubliczne
 
 ### Extra plugins
-:' TODO new QA and archiver versions'
 
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-qa@develop#egg=ckanext-qa
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-archiver@master#egg=ckanext-archiver
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-searchhistory@master#egg=ckanext-searchhistory
-    pip install -e git+https://github.com/open-data/ckanext-fluent@d3287d5097#egg=ckanext-fluent # TODO https://github.com/DanePubliczneGovPl/ckanext-danepubliczne/issues/124
+    pip install -e git+https://github.com/ckan/ckanext-archiver.git#egg=ckanext-archiver
+    pip install -e git+https://github.com/datagovuk/ckanext-report.git#egg=ckanext-report
+    pip install -e git+https://github.com/okfn/ckanext-qa.git#egg=ckanext-qa
 
 ### Install pip dependencies
 
@@ -88,13 +86,14 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     mkvirtualenv datapusher -p /usr/bin/python2.7
 
-    pip install -e git+https://github.com/DanePubliczneGovPl/datapusher@develop#egg=datapusher
+    pip install -e git+https://github.com/ckan/datapusher@0.0.8#egg=datapusher
     pip install -r /home/ckan/.virtualenvs/datapusher/src/datapusher/requirements.txt 
     workon ckan
 
 ## Create config files
 
 :'Update config files residing in /home/ckan/src/ckanext-danepubliczne/config if you did not follow exactly this configuration'
+:' TODO: create ckanext-danepubliczne containing config files for bare CKAN'
 
     cd /home/ckan/src/ckanext-danepubliczne/config
     sudo mkdir /etc/ckan
