@@ -25,9 +25,9 @@ It's advised to run script partly to handle errors that may come up due to diffe
 ## Create users and groups [run as root]
 
     adduser ckan
+
     adduser ckan sudo  # For convenience, will be unsudoed later
     adduser datapusher --system --no-create-home
-
     addgroup ckan-logs
     addgroup ckan-data
 
@@ -63,8 +63,8 @@ It's advised to run script partly to handle errors that may come up due to diffe
     cd /home/ckan
     mkdir ~/.virtualenvs
     mkvirtualenv ckan -p /usr/bin/python2.7
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckan.git@release-v2.3#egg=ckan
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-danepubliczne@release/0.1.1#egg=ckanext-danepubliczne
+    pip install -e git+https://github.com/DanePubliczneGovPl/ckan.git@release-v2.3.1#egg=ckan
+    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-danepubliczne@develop#egg=ckanext-danepubliczne
 
 ### Extra plugins
 
@@ -171,8 +171,11 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
 ## Initialize
 
-    # Use this api-key to import data (optionally)
+    # Use this api-key to import data
     sudo -u postgres psql -d ckan -c "SELECT apikey FROM public.user WHERE name = 'danepubliczne.gov.pl';"
+    
+    # If you're not importing data, you have to at list create metadata vocabularies
+    TODO
 
     # TODO open http://stats.danepubliczne.gov.pl and configure piwik
 
@@ -181,3 +184,25 @@ It's advised to run script partly to handle errors that may come up due to diffe
     # Lock password access & remove ckan from sudo
     sudo usermod --lock ckan
     sudo deluser ckan sudo
+
+## Development version
+
+    # Create config file in development folder and enable development settings
+    cp /etc/ckan/prod.ini /home/ckan/src/ckanext-danepubliczne/config/dev.ini
+    export CKAN_INI=/home/ckan/src/ckanext-danepubliczne/config/dev.ini
+    echo 'export CKAN_INI=/home/ckan/src/ckanext-danepubliczne/config/dev.ini' >> /home/ckan/.bashrc
+
+    # Change site_url and piwik.url for development, enable debug
+    vim +/"Uncomment for dev version, also set debug=true on top of this file" dev.ini
+
+    # In another console/terminal start process that compiles css files
+    echo -n "Type enter and open new console to run this command" && read text
+    cd /home/ckan/src/ckan
+    sudo su ckan
+    npm install less nodewatch
+    ./bin/less
+
+    # In the main console Run the dev server  
+    paster serve /home/ckan/src/ckanext-danepubliczne/config/dev.ini --reload
+
+    # Code!
