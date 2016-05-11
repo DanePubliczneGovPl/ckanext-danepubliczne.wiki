@@ -175,7 +175,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
     sudo -u postgres psql -d ckan -c "SELECT apikey FROM public.user WHERE name = 'danepubliczne.gov.pl';"
     
     # If you're not importing data, you have to at list create metadata vocabularies
-    TODO
+    paster --plugin=ckanext-danepubliczne init required 
 
     # TODO open http://stats.danepubliczne.gov.pl and configure piwik
 
@@ -209,9 +209,8 @@ It's advised to run script partly to handle errors that may come up due to diffe
     # In the main console Run the dev server  
     paster serve /home/ckan/src/ckanext-danepubliczne/config/dev.ini --reload
 
-    # TODO init script initialising categories & required vocabulary 'resource_types', see https://github.com/DanePubliczneGovPl/infona-to-ckan/blob/master/epforgpl/infona_to_ckan/Process.py
-    sudo -u postgres psql -d ckan -c "INSERT INTO vocabulary VALUES ('c1fa8313-5977-473b-8643-14731c6edf53', 'resource_types');"
-    # TODO init script with sample data, instead of it now do below tasks
+    # Initialize with sample data
+    # TODO init script with sample data (categories from https://github.com/DanePubliczneGovPl/infona-to-ckan/blob/master/epforgpl/infona_to_ckan/Process.py, user, datasets)
     # 1. Login
     # 2. Go to http://localhost:5000/group/new and create sample category
     # 3. Go to http://localhost:5000/organization/new and add organization
