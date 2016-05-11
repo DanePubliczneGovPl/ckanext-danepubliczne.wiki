@@ -195,6 +195,10 @@ It's advised to run script partly to handle errors that may come up due to diffe
     # Change site_url and piwik.url for development, enable debug
     vim +/"Uncomment for dev version, also set debug=true on top of this file" dev.ini
 
+    # Register admin user and add sysadmins rights
+    paster user add admin email=admin@danepubliczne.gov.pl password=Password1
+    paster sysadmin add admin    
+
     # In another console/terminal start process that compiles css files
     echo -n "Type enter and open new console to run this command" && read text
     cd /home/ckan/src/ckan
@@ -204,5 +208,14 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     # In the main console Run the dev server  
     paster serve /home/ckan/src/ckanext-danepubliczne/config/dev.ini --reload
+
+    # TODO init script initialising categories & required vocabulary 'resource_types', see https://github.com/DanePubliczneGovPl/infona-to-ckan/blob/master/epforgpl/infona_to_ckan/Process.py
+    sudo -u postgres psql -d ckan -c "INSERT INTO vocabulary VALUES ('c1fa8313-5977-473b-8643-14731c6edf53', 'resource_types');"
+    # TODO init script with sample data, instead of it now do below tasks
+    # 1. Login
+    # 2. Go to http://localhost:5000/group/new and create sample category
+    # 3. Go to http://localhost:5000/organization/new and add organization
+    # 4. Add dataset http://localhost:5000/dataset/new
+    
 
     # Code!
