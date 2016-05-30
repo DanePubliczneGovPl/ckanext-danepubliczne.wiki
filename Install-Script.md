@@ -122,6 +122,9 @@ It's advised to run script partly to handle errors that may come up due to diffe
     # Fix for Ubuntu 14.04
     sudo sh -c 'echo /usr/share/java/tomcat-coyote.jar >> /etc/jetty/start.config'
 
+    # Fix for Ubuntu 15
+    # sudo sh -c 'echo /usr/share/java/tomcat-coyote.jar >> /etc/jetty8/start.config'
+
     # open up port 8800 on Apache where the DataPusher accepts connections.
     # make sure this line appear only once in /etc/apache2/ports.conf.
     sudo sh -c 'echo "Listen 8800" >> /etc/apache2/ports.conf'
@@ -141,7 +144,8 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
 ## Initialize DB
 
-    sudo service jetty start
+    sudo service jetty start 
+    # sudo service jetty8 start # On Ubuntu 15
     paster --plugin=ckan datastore set-permissions | sudo -u postgres psql --set ON_ERROR_STOP=1
     paster --plugin=ckan db init
 
