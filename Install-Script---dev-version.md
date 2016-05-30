@@ -32,13 +32,8 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     adduser $LOCALUSER ckan-logs 
     adduser $LOCALUSER ckan-data
-    adduser datapusher ckan-data
-    adduser datapusher ckan-logs
-    adduser ckan
 
-    adduser ckan sudo  # For convenience, will be unsudoed later # TODO zostawic?
-
-## Create dir structure [ TODO? ]
+## Create dir structure
 
     mkdir /var/log/ckan -m=775 # All logs go there [webserver, datapusher, celeryd]
     chown ckan:ckan-logs /var/log/ckan
@@ -101,25 +96,20 @@ It's advised to run script partly to handle errors that may come up due to diffe
     cd /home/ckan/src/ckanext-danepubliczne/config
     sudo mkdir /etc/ckan
 
-    cp prod.default.ini prod.ini
+    cp dev.default.ini dev.ini
     rm template.ini 2>/dev/null
     paster make-config ckan template.ini > /dev/null # Creates unique values for some settings
-    grep beaker.session.secret template.ini >> prod.ini
-    grep app_instance_uuid template.ini >> prod.ini
-
-    # Create config file in development folder and enable development settings
-    # TODO create cp /etc/ckan/prod.ini /home/ckan/src/ckanext-danepubliczne/config/dev.ini
+    grep beaker.session.secret template.ini >> dev.ini
+    grep app_instance_uuid template.ini >> dev.ini
+     
+    cp celery-supervisor.conf celery-supervisor.dev.conf 
+    echo "user=$LOCALUSER" >> celery-supervisor.dev.conf
+    sudo cp celery-supervisor.dev.conf /etc/supervisor/conf.d/ckan-celery.conf
     
-    # TODO recheck if can be server from local copy
-    sudo cp who.ini /etc/ckan/
-    sudo cp ckan.py /etc/ckan/
-    sudo cp celery-supervisor.conf /etc/supervisor/conf.d/ckan-celery.conf
-    sudo cp jetty /etc/default/jetty
+    # sudo cp jetty /etc/default/jetty # On Ubuntu 12 & 14
+    # sudo cp jetty /etc/default/jetty8 # On Ubuntu 15
+
     sudo cp /home/ckan/src/ckan/ckan/config/solr/schema.xml /etc/solr/conf/schema.xml
-    sudo cp datapusher.apache2-4.conf /etc/apache2/sites-available/datapusher.conf
-    sudo cp ckan.conf /etc/apache2/sites-available/000-ckan.conf
-    sudo cp datapusher.wsgi /etc/ckan/
-    sudo cp datapusher_settings.py /etc/ckan/
     
     # export CKAN_INI so it doesn't have to be specified on command line
     export CKAN_INI=/home/ckan/src/ckanext-danepubliczne/config/dev.ini
@@ -128,9 +118,8 @@ It's advised to run script partly to handle errors that may come up due to diffe
     # Fix for Ubuntu 14.04
     sudo sh -c 'echo /usr/share/java/tomcat-coyote.jar >> /etc/jetty/start.config'
 
-    # Fix for Ubuntu 15 (is it really needed?)
+    # Fix for Ubuntu 15 (TODO: is it really needed?)
     # sudo sh -c 'echo /usr/share/java/tomcat-coyote.jar >> /etc/jetty8/start.config'
-
 
 ## Create database for CKAN & Datastore extension
 
@@ -140,37 +129,36 @@ It's advised to run script partly to handle errors that may come up due to diffe
     sudo -u postgres psql -c "CREATE USER datastore WITH PASSWORD 'datastore';"
     sudo -u postgres createdb -O ckan datastore -E utf-8
 
-## Initialize DB
+## Initialize data
 
     sudo service jetty start
     # sudo service jetty8 start # On Ubuntu 15
 
-    paster --plugin=ckan datastore set-permissions | sudo -u postgres psql --set ON_ERROR_STOP=1
-    paster --plugin=ckan db init
+    cd /home/ckan/src/ckan
 
-## Initialize
-
-    # Use this api-key to import data (if needed)
-    # sudo -u postgres psql -d ckan -c "SELECT apikey FROM public.user WHERE name = 'danepubliczne.gov.pl';"
-    
-    # If you're not importing data, you have to at list create metadata vocabularies
-    paster --plugin=ckanext-danepubliczne init required 
-
-## Configure development version
-
-    # Create config file in development folder and enable development settings
-    cp /etc/ckan/prod.ini /home/ckan/src/ckanext-danepubliczne/config/dev.ini
-    export CKAN_INI=/home/ckan/src/ckanext-danepubliczne/config/dev.ini
-    echo 'export CKAN_INI=/home/ckan/src/ckanext-danepubliczne/config/dev.ini' >> /home/$LOCALUSER/.bashrc
-
-    # Change site_url and piwik.url for development, enable debug
-    vim +/"Uncomment for dev version, also set debug=true on top of this file" dev.ini
+    paster datastore set-permissions | sudo -u postgres psql --set ON_ERROR_STOP=1
+    paster db init
+    paster --plugin=ckanext-danepubliczne init required
 
     # Register admin user and add sysadmins rights
-    cd /home/ckan/src/ckan
-    # TODO brak polaczenia z jetty8 na Ubuntu 15
     paster user add admin email=admin@danepubliczne.gov.pl password=Password1
     paster sysadmin add admin    
+
+## If you want to enable datapusher
+
+    adduser datapusher --system --no-create-home
+    adduser datapusher ckan-data
+    adduser datapusher ckan-logs
+
+    sudo cp datapusher.apache2-4.conf /etc/apache2/sites-available/datapusher.conf
+    sudo cp datapusher.wsgi /etc/ckan/
+    sudo cp datapusher_settings.py /etc/ckan/
+
+    mkvirtualenv datapusher -p /usr/bin/python2.7
+
+    pip install -e git+https://github.com/DanePubliczneGovPl/datapusher@develop#egg=datapusher
+    pip install -r /home/$LOCALUSER/.virtualenvs/datapusher/src/datapusher/requirements.txt 
+    workon ckan
     
 ## Run the development server
 
@@ -186,9 +174,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
     workon ckan # Enable Python virtualenv  
     paster serve /home/ckan/src/ckanext-danepubliczne/config/dev.ini --reload
 
-## Initialize with data
-
-    paster --plugin=ckanext-danepubliczne init required
+## Initialize with sample data (or)
 
     # TODO init script with sample data (categories from https://github.com/DanePubliczneGovPl/infona-to-ckan/blob/master/epforgpl/infona_to_ckan/Process.py, user, datasets)
     # 1. Login
@@ -196,4 +182,9 @@ It's advised to run script partly to handle errors that may come up due to diffe
     # 3. Go to http://localhost:5000/organization/new and add organization
     # 4. Add dataset http://localhost:5000/dataset/new
 
-    # Code in /home/ckan/src/ckanext-danepubliczne!
+## Or import data
+
+    # Use this api-key to import data (if needed)
+    # sudo -u postgres psql -d ckan -c "SELECT apikey FROM public.user WHERE name = 'danepubliczne.gov.pl';"
+
+## Code in /home/ckan/src/ckanext-danepubliczne!
