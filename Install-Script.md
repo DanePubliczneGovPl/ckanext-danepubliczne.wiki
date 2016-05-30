@@ -207,6 +207,9 @@ It's advised to run script partly to handle errors that may come up due to diffe
     paster user add admin email=admin@danepubliczne.gov.pl password=Password1
     paster sysadmin add admin    
 
+    # Initialize data
+    paster --plugin=ckanext-danepubliczne init required
+
     # In another console/terminal start process that compiles css files
     echo -n "Type enter and open new console to run this command" && read text
     cd /home/ckan/src/ckan
