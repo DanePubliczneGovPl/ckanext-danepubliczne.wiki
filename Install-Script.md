@@ -108,7 +108,10 @@ It's advised to run script partly to handle errors that may come up due to diffe
     sudo cp who.ini /etc/ckan/
     sudo cp ckan.py /etc/ckan/
     sudo cp celery-supervisor.conf /etc/supervisor/conf.d/ckan-celery.conf
-    sudo cp jetty /etc/default/jetty
+    
+    # Choose appriopriate version
+    # sudo cp jetty /etc/default/jetty # On Ubuntu 12 & 14
+    # sudo cp jetty /etc/default/jetty8 # On Ubuntu 15
     sudo cp /home/ckan/src/ckan/ckan/config/solr/schema.xml /etc/solr/conf/schema.xml
     sudo cp datapusher.apache2-4.conf /etc/apache2/sites-available/datapusher.conf
     sudo cp ckan.conf /etc/apache2/sites-available/000-ckan.conf
