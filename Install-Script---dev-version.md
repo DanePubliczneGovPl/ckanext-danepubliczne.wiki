@@ -4,7 +4,7 @@
 :' This script is a valid Markdown document and bash script in its raw form.
 It's advised to run script partly to handle errors that may come up due to different server configuration.'
 
-:' This script was tested on: Ubuntu 14.04 LTS.'
+:' This script was tested on: Ubuntu 12, 14.04 LTS, 15.'
 
 :' Requirements versions: Postgres 9.0 or later.'
 
@@ -36,12 +36,12 @@ It's advised to run script partly to handle errors that may come up due to diffe
 ## Create dir structure
 
     mkdir /var/log/ckan -m=775 # All logs go there [webserver, datapusher, celeryd]
-    chown ckan:ckan-logs /var/log/ckan
+    chown $LOCALUSER:ckan-logs /var/log/ckan
     ln -s /var/log/jetty/ /var/log/ckan/solr-jetty
     chmod 755 /var/log/jetty
 
     mkdir /home/ckan
-    chown $LOCALUSER/$LOCALUSER /home/ckan
+    chown $LOCALUSER:$LOCALUSER /home/ckan
     sudo -u $LOCALUSER mkdir /home/ckan/data -m=775
     sudo -u $LOCALUSER mkdir /home/ckan/data/archiver -m=775
     chgrp -R ckan-data /home/ckan/data
