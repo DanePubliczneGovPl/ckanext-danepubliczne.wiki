@@ -78,7 +78,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     ln -s /home/$LOCALUSER/.virtualenvs/ckan/src /home/ckan/src    
     pip install -r /home/ckan/src/ckan/requirements.txt
-    pip install -r /home/ckan/src/ckanext-archiver/pip-requirements.txt [TODO bug]
+    pip install -r /home/ckan/src/ckanext-archiver/pip-requirements.txt
     pip install -r /home/ckan/src/ckanext-qa/pip-requirements.txt
     
 ## Install datapusher in separate virtual env
