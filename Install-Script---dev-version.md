@@ -12,7 +12,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     sudo su
     apt-get update
-    apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor
+    apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor npm
 
     # Install Oracle JDK
     wget --no-check-certificate --no-cookies --header "Cookie: oraclelicense=accept-securebackup-cookie" http://download.oracle.com/otn-pub/java/jdk/8u31-b13/server-jre-8u31-linux-x64.tar.gz
@@ -147,10 +147,11 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
 ## If you want to enable datapusher
 
-    adduser datapusher --system --no-create-home
-    adduser datapusher ckan-data
-    adduser datapusher ckan-logs
+    sudo adduser datapusher --system --no-create-home
+    sudo adduser datapusher ckan-data
+    sudo adduser datapusher ckan-logs
 
+    cd /home/ckan/src/ckanext-danepubliczne/config
     sudo cp datapusher.apache2-4.conf /etc/apache2/sites-available/datapusher.conf
     sudo cp datapusher.wsgi /etc/ckan/
     sudo cp datapusher_settings.py /etc/ckan/
@@ -166,7 +167,6 @@ It's advised to run script partly to handle errors that may come up due to diffe
     # In another console/terminal start process that compiles css files
     echo -n "Type enter and open new console to run this command" && read text
     cd /home/ckan/src/ckan
-    sudo su ckan
     npm install less nodewatch
     ./bin/less
 
