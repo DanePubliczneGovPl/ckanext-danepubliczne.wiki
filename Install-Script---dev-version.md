@@ -137,6 +137,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
     cd /home/ckan/src/ckan
 
     paster datastore set-permissions | sudo -u postgres psql --set ON_ERROR_STOP=1
+    # pip install --upgrade kombu # in case of errors with new python
     paster db init
     paster --plugin=ckanext-danepubliczne init required
 
