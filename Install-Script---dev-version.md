@@ -4,7 +4,7 @@
 :' This script is a valid Markdown document and bash script in its raw form.
 It's advised to run script partly to handle errors that may come up due to different server configuration.'
 
-:' This script was tested on: Ubuntu 12, 14.04 LTS, 15.'
+:' This script was tested on: Ubuntu 12, 14.04 LTS.'
 
 :' Requirements versions: Postgres 9.0 or later.'
 
