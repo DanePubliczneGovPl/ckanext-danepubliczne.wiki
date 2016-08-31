@@ -60,6 +60,14 @@ Prepare:
    
 ## restore.sh
 
+    TODO
+stop apache & celery (via supervisor)
+drop & recreate db (or drop all tables)
+ sudo -u postgres pg_restore -d ckan 20151123T000001-ckan.pgdump
+ sudo -u postgres pg_restore -d datastore 20151123T000001-datastore.pgdump
+
+TODO restore files
+
     index_dir=/home/ckan/data
     remote_backup=remote-ckan1
     remote_file=/home/backup/last/$remote_backup.tgz
