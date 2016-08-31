@@ -61,12 +61,27 @@ Prepare:
 ## restore.sh
 
     TODO
-stop apache & celery (via supervisor)
-drop & recreate db (or drop all tables)
- sudo -u postgres pg_restore -d ckan 20151123T000001-ckan.pgdump
- sudo -u postgres pg_restore -d datastore 20151123T000001-datastore.pgdump
+    apachectl stop
+    supervisorctl stop celery
+    
+    sudo -u postgres dropdb ckan
+    sudo -u postgres dropdb datastore
+    sudo -u postgres createdb -O ckan ckan -E utf-8
+    sudo -u postgres createdb -O ckan datastore -E utf-8
 
-TODO restore files
+    sudo -u postgres pg_restore -d ckan 20151123T000001-ckan.pgdump
+    sudo -u postgres pg_restore -d datastore 20151123T000001-datastore.pgdump
+
+    sudo -u ckan tar -xzfv 20151123T000001-fs.tar.gz -C /home/ckan/data/
+
+    apachectl start
+    supervisorctl start celery
+
+    su ckan
+    workon ckan
+    paster --plugin=ckan search-index rebuild
+
+TODO use vars, rewrite what's below
 
     index_dir=/home/ckan/data
     remote_backup=remote-ckan1
