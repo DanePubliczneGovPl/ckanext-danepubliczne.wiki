@@ -2,7 +2,7 @@
 # Install script for Dane Publiczne CKAN's site
 
 :' This script is a valid Markdown document and bash script in its raw form.
-It's advised to run script partly to handle errors that may come up due to different server configuration.'
+Script should be run partly (in paragraphs) to add occasional keyboard input and handle errors that may come up due to different server configuration.'
 
 :' This script was tested on: Ubuntu 14.04 LTS.'
 
@@ -33,7 +33,6 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     addgroup ckan-logs
     addgroup ckan-data
-
     adduser www-data ckan-logs 
     adduser www-data ckan-data
     adduser datapusher ckan-data
