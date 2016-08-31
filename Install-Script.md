@@ -30,6 +30,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     adduser ckan sudo  # For convenience, will be unsudoed later
     adduser datapusher --system --no-create-home
+
     addgroup ckan-logs
     addgroup ckan-data
 
