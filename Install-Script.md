@@ -66,7 +66,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     mkdir ~/.virtualenvs
     mkvirtualenv ckan -p /usr/bin/python2.7
     pip install -e git+https://github.com/DanePubliczneGovPl/ckan.git@release-v2.3.1#egg=ckan
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-danepubliczne@develop#egg=ckanext-danepubliczne
+    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-danepubliczne@release/1.1.0#egg=ckanext-danepubliczne
 
 ### Extra plugins
 
