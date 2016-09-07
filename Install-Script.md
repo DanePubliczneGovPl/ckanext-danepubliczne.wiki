@@ -176,7 +176,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     sudo supervisorctl update
 
     # Page tracking
-    sudo sh -c 'echo "@hourly ckan paster --plugin=ckan tracking update && paster --plugin=ckan search-index rebuild -r" > /etc/cron.d/ckan-tracking'
+    sudo sh -c 'echo "@hourly ckan paster --plugin=ckan tracking update" > /etc/cron.d/ckan-tracking'
 
 ## Initialize
 
