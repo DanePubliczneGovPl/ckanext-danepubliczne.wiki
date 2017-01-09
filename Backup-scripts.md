@@ -6,7 +6,23 @@ Prepare:
 2. Create keys on host and set it them on <BACKUP_SERVER>: `ssh-keygen` `ssh-copy-id`
 3. Install following script on host and cron-it as root
 
-## backup.sh
+## backup.sh (with datastore and resources on the separate server)
+
+    db=ckan
+    remote_user=remote-ckan1
+    backup_server=<BACKUP_SERVER>
+
+    timestamp=`date +%Y%m%dT%H%M%S`
+    logfile=/var/log/ckan/backup.log
+    base_dir=/home/ckan/backup/
+
+    echo "Backing up 'ckan' database to $remote_user@$backup_server:/home/$remote_user/data/$timestamp-$db.pgdump" >> $logfile
+
+    sudo -u postgres pg_dump --format=custom $db | sudo -u ckan ssh $remote_user@$backup_server -C "cat > /home/$remote_user/data/$timestamp-$db.pgdump"
+
+    echo "-- Finished backup started at $timestamp" >> $logfile
+
+## backup.sh (old)
 
     db=ckan
     db_datastore=datastore
@@ -25,22 +41,6 @@ Prepare:
 
     sudo -u ckan scp $base_dir/* $remote_user@$backup_server:/home/$remote_user/data
 
-
-## backup.sh (with datastore and resources on the separate server)
-
-    db=ckan
-    remote_user=remote-ckan1
-    backup_server=<BACKUP_SERVER>
-
-    timestamp=`date +%Y%m%dT%H%M%S`
-    logfile=/var/log/ckan/backup.log
-    base_dir=/home/ckan/backup/
-
-    echo "Backing up 'ckan' database to $remote_user@$backup_server:/home/$remote_user/data/$timestamp-$db.pgdump" >> $logfile
-
-    sudo -u postgres pg_dump --format=custom $db | sudo -u ckan ssh $remote_user@$backup_server -C "cat > /home/$remote_user/data/$timestamp-$db.pgdump"
-
-    echo "-- Finished backup started at $timestamp" >> $logfile
 
 # Move backup (on backup)
 
