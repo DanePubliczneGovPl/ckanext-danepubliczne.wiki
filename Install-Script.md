@@ -27,7 +27,8 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
 
 ## Create users and groups [run as root]
 
-    adduser ckan --disabled-password
+    adduser ckan
+
     adduser ckan sudo  # For convenience, will be unsudoed later
     adduser datapusher --system --no-create-home
 
