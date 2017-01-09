@@ -46,6 +46,8 @@ Prepare:
 
 ## safe_copy.sh
 
+    #!/bin/bash
+
     remote=$1
     src=/home/$remote/data
     dst=/home/backup/$remote/`date +%Y/%m/`
@@ -57,12 +59,13 @@ Prepare:
         chown root:root $dst*
         chmod 644 $dst*
 
-        if [ $(ls -t1 $dst | grep ^crip-prod-.*gz$ | wc -l) -gt 0 ] ; then
-          last_crip=`ls -t1 $dst | grep ^crip-prod-.*gz$ | head -1`
-          echo "Linking $dst$last_crip to /home/backup/last/$remote.tgz"
-          ln -sf $dst$last_crip /home/backup/last/$remote.tgz
+        if [ $(ls -t1 $dst | grep ^.*-ckan\.pgdump$ | wc -l) -gt 0 ] ; then
+          last_ckan=`ls -t1 $dst | grep ^.*-ckan\.pgdump$ | head -1`
+          echo "Linking $dst$last_ckan to /home/backup/last/$remote-ckan.pgdump"
+          ln -sf $dst$last_ckan /home/backup/last/$remote-ckan.pgdump
         fi
     fi
+
 
 ## clean_backup.sh
 
@@ -78,70 +81,36 @@ Prepare:
    
 ## restore.sh
 
-    TODO
+    #!/bin/bash
+
+    remote_user=ckan-v5
+    backup_user=remote-ckan1
+    backup_server=<BACKUP_SERVER>
+
+    echo "Starting retrieving backup at $(date)"
+
     apachectl stop
     supervisorctl stop celery
     
     sudo -u postgres dropdb ckan
-    sudo -u postgres dropdb datastore
+    # sudo -u postgres dropdb datastore
     sudo -u postgres createdb -O ckan ckan -E utf-8
-    sudo -u postgres createdb -O ckan datastore -E utf-8
+    # sudo -u postgres createdb -O ckan datastore -E utf-8
 
-    sudo -u postgres pg_restore -d ckan 20151123T000001-ckan.pgdump
-    sudo -u postgres pg_restore -d datastore 20151123T000001-datastore.pgdump
+    echo "Retrieving latest backup.."
 
-    sudo -u ckan tar -xzfv 20151123T000001-fs.tar.gz -C /home/ckan/data/
+    sudo -u ckan ssh $remote_user@$backup_server -C "cat /home/backup/last/$backup_user-ckan.pgdump" | sudo -u postgres pg_restore -d ckan
+    # TODO rebuild datastore?
 
     apachectl start
     supervisorctl start celery
+
+    echo "Rebuilding search index.."
 
     su ckan
     workon ckan
     paster --plugin=ckan search-index rebuild
 
-TODO use vars, rewrite what's below
+    echo "Finished at $(date)"
 
-    index_dir=/home/ckan/data
-    remote_backup=remote-ckan1
-    remote_file=/home/backup/last/$remote_backup.tgz
-    remote_user=remote-ckan2
-
-    tmp_dir=/home/ckan/backup/restore
-    tmp_file=$tmp_dir/crip.tgz
-    remote_db=crip-prod
-    local_db=crip-prod
-
-    # Reload data
-    echo "Starting retrieving backup at $(date)"
-
-    echo "Retrieving latest backup.."
-    sudo -u crip scp $remote_user@crip-backup.epf.p4.tiktalik.io:$remote_file $tmp_file
-
-    printf '\n\n' && echo "Unpacking to $tmp_dir/$remote_db.."
-    rm -R $tmp_dir/$remote_db
-    tar -xvf $tmp_file -C $tmp_dir
-
-    printf '\n\n' && echo "Stopping tomcat.."
-    service tomcat7 stop
-
-
-    printf '\n\n' && echo "Restoring MongoDB database $local_db.."
-    mongorestore --drop -d $local_db $tmp_dir/$remote_db
-
-
-    printf '\n\n' && echo "Cleaning index dir.."
-    rm -R $index_dir/*
-
-
-    printf '\n\n' && echo "Resetting index flags.."
-    mongo $local_db /home/crip/scripts/reset_index_flags.js
-
-
-    printf '\n\n' && echo "Starting tomcat.."
-    service tomcat7 start
-
-    printf '\n\n' && echo "Poking DanePubliczne.."
-    curl --insecure https://localhost:443 > /dev/null
-
-    echo "DONE!"
-    date
+    # Be sure to have identical beaker.session.secret and app_instance_uuid configuration variables
