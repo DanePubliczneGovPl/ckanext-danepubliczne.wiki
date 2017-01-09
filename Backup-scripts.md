@@ -19,10 +19,28 @@ Prepare:
     rm -R $base_dir*
     sudo -u postgres pg_dump --format=custom $db > $base_dir$timestamp-ckan.pgdump
     sudo -u postgres pg_dump --format=custom $db_datastore > $base_dir$timestamp-datastore.pgdump
+
     # One day incremental backup will be needed probably: http://www.gnu.org/software/tar/manual/html_node/Incremental-Dumps.html
-    tar -czf $base_dir$timestamp-fs.tar.gz -C /home/ckan/data datapusher.db resources storage
+    tar -cz -C /home/ckan/data datapusher.db resources storage | sudo -u ckan ssh $remote_user@$backup_server -C "cat > /home/$remote_user/data/$timestamp-fs.tar.gz"
 
     sudo -u ckan scp $base_dir/* $remote_user@$backup_server:/home/$remote_user/data
+
+
+## backup.sh (with datastore and resources on the separate server)
+
+    db=ckan
+    remote_user=remote-ckan1
+    backup_server=<BACKUP_SERVER>
+
+    timestamp=`date +%Y%m%dT%H%M%S`
+    logfile=/var/log/ckan/backup.log
+    base_dir=/home/ckan/backup/
+
+    echo "Backing up 'ckan' database to $remote_user@$backup_server:/home/$remote_user/data/$timestamp-$db.pgdump" >> $logfile
+
+    sudo -u postgres pg_dump --format=custom $db | sudo -u ckan ssh $remote_user@$backup_server -C "cat > /home/$remote_user/data/$timestamp-$db.pgdump"
+
+    echo "-- Finished backup started at $timestamp" >> $logfile
 
 # Move backup (on backup)
 
