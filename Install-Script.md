@@ -14,7 +14,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
 
     apt-get update
     apt-get -y install linux-headers-generic
-    apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor
+    apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor libffi-dev
     apt-get -y install apache2 libapache2-mod-wsgi # If using apache
 
     # Install Oracle JDK
@@ -65,6 +65,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     cd /home/ckan
     mkdir ~/.virtualenvs
     mkvirtualenv ckan -p /usr/bin/python2.7
+    pip install urllib3[secure]
     pip install -e git+https://github.com/DanePubliczneGovPl/ckan.git@release-v2.3.1#egg=ckan
     pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-danepubliczne@release/1.1.0#egg=ckanext-danepubliczne
 
