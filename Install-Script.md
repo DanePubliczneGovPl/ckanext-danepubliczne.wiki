@@ -13,6 +13,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     sudo su
 
     apt-get update
+    apt-get -y install linux-headers-generic
     apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor
     apt-get -y install apache2 libapache2-mod-wsgi # If using apache
 
