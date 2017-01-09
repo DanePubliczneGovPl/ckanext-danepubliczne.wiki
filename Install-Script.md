@@ -196,15 +196,5 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     sudo usermod --lock ckan
     sudo deluser ckan sudo
 
-## Hosting files on S3
-
-    # 1. Install https://github.com/s3fs-fuse/s3fs-fuse
-    # 2. Set ID & secret in /etc/passwd-s3fs
-    # 3. Configure /etc/fstab: 
-    #    danepubliczne /mnt/files fuse.s3fs _netdev,allow_other,noexec,rw,umask=002,uid=1001,gid=1003,default_acl=public-read,url=http://sds.tiktalik.com,use_path_request_style,nocopyapi,sigv2,use_cache=/tmp/s3fs 0 0
-    #    # where gid=1003 should resolve to ckan-data group
-    # 4. mount -a
-    # 5. Set mounted dir in ckan config file
-    # 6. Monitor errors: tail -f /var/log/syslog | grep "<Error>"
 
    
