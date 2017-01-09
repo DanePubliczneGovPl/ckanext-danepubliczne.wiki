@@ -114,3 +114,4 @@ Prepare:
     echo "Finished at $(date)"
 
     # Be sure to have identical beaker.session.secret and app_instance_uuid configuration variables
+    # Be sure to have the same PIP packages installed (do freeze and req install)
