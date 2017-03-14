@@ -70,7 +70,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
 ### Extra plugins
 
     pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-qa@develop#egg=ckanext-qa
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-archiver@master#egg=ckanext-archiver
+    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-archiver@danepubliczne#egg=ckanext-archiver
     pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-searchhistory@master#egg=ckanext-searchhistory
     pip install -e git+https://github.com/open-data/ckanext-fluent@d3287d5097#egg=ckanext-fluent # TODO https://github.com/DanePubliczneGovPl/ckanext-danepubliczne/issues/124
 
