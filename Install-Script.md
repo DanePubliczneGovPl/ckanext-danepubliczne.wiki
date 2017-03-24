@@ -1,3 +1,4 @@
+
 #!/bin/bash
 # Install script for Dane Publiczne CKAN's site
 
