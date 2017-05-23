@@ -180,6 +180,9 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
 
     # Page tracking
     sudo sh -c 'echo "@hourly ckan workon ckan && paster --plugin=ckan tracking update" > /etc/cron.d/ckan-tracking'
+    # TODO obsolete
+    # TODO use ckanext-danepubliczne/scripts/cron.d 
+    # TODO chmod +x on scripts
 
 ## Initialize
 
