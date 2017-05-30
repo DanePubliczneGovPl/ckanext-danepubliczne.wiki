@@ -15,7 +15,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
 
     apt-get update
     apt-get -y install linux-headers-generic
-    apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor libffi-dev
+    apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor libffi-dev redis-server
     apt-get -y install apache2 libapache2-mod-wsgi # If using apache
 
     # Install Oracle JDK
@@ -77,6 +77,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
 
     ln -s /home/ckan/.virtualenvs/ckan/src /home/ckan/src    
     pip install -r /home/ckan/src/ckanext-danepubliczne/requirements-danepublicznegovpl.txt
+    pip install redis~=2.10 # TODO include in requirements
     
 ## Install datapusher in separate virtual env
 
@@ -106,9 +107,13 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     sudo cp ckan.py /etc/ckan/
     sudo cp celery-supervisor.conf /etc/supervisor/conf.d/ckan-celery.conf
     
-    # Choose appriopriate version
     sudo cp jetty /etc/default/$JETTYV
+
+    # With Ubuntu 17/jetty9 the structure of code has changed so two tweaks are needed
+    # 1) set jetty.port=8983 in /etc/jetty9/start.ini
+    # 2) sudo ln -s /etc/solr/solr-jetty.xml /var/lib/jetty9/webapps/solr.xml
     sudo cp /home/ckan/src/ckan/ckan/config/solr/schema.xml /etc/solr/conf/schema.xml
+
     sudo cp datapusher.apache2-4.conf /etc/apache2/sites-available/datapusher.conf
     sudo cp ckan.conf /etc/apache2/sites-available/000-ckan.conf
     sudo cp datapusher.wsgi /etc/ckan/
@@ -170,10 +175,9 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     sudo supervisorctl update
 
     # Page tracking
-    sudo sh -c 'echo "@hourly ckan workon ckan && paster --plugin=ckan tracking update" > /etc/cron.d/ckan-tracking'
-    # TODO obsolete
-    # TODO use ckanext-danepubliczne/scripts/cron.d 
-    # TODO chmod +x on scripts
+    sudo ln -s /home/ckan/src/ckanext-danepubliczne/scripts/cron.d/ckan-tracking /etc/cron.d/ckan-tracking
+    sudo ln -s /home/ckan/src/ckanext-danepubliczne/scripts/cron.d/reports_qa /etc/cron.d/reports_qa
+    sudo chmod u+x /home/ckan/src/ckanext-danepubliczne/scripts/ckan-tracking.sh
 
 ## Initialize
 
