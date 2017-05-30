@@ -19,11 +19,11 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     apt-get -y install apache2 libapache2-mod-wsgi # If using apache
 
     # Install Oracle JDK
-    wget --no-check-certificate --no-cookies --header "Cookie: oraclelicense=accept-securebackup-cookie" http://download.oracle.com/otn-pub/java/jdk/8u31-b13/server-jre-8u31-linux-x64.tar.gz
+    wget --no-check-certificate --no-cookies --header "Cookie: oraclelicense=accept-securebackup-cookie" http://download.oracle.com/otn-pub/java/jdk/8u131-b11/d54c1d3a095b4ff2b6607d096fa80163/server-jre-8u131-linux-x64.tar.gz
     mkdir /opt/jdk
-    tar -zxvf server-jre-8u31-linux-x64.tar.gz -C /opt/jdk
-    update-alternatives --install /usr/bin/java java /opt/jdk/jdk1.8.0_31/bin/java 4108031
-    rm server-jre-8u31-linux-x64.tar.gz
+    tar -zxvf server-jre-8u131-linux-x64.tar.gz -C /opt/jdk
+    update-alternatives --install /usr/bin/java java /opt/jdk/jdk1.8.0_131/bin/java 4108131
+    rm server-jre-8u131-linux-x64.tar.gz
     
 
 ## Create users and groups [run as root]
@@ -42,10 +42,12 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
 
 ## Create dir structure
 
+    export JETTYV=`ls -d /var/log/jetty* | cut -d "/" -f 4`
+
     mkdir /var/log/ckan -m=775 # All logs go there [webserver, datapusher, celeryd]
     chown ckan:ckan-logs /var/log/ckan
-    ln -s /var/log/jetty/ /var/log/ckan/solr-jetty
-    chmod 755 /var/log/jetty
+    ln -s /var/log/$JETTYV/ /var/log/ckan/solr-jetty
+    chmod 755 /var/log/$JETTYV
 
     sudo -u ckan mkdir /home/ckan/data -m=775
     sudo -u ckan mkdir /home/ckan/data/archiver -m=775
@@ -105,8 +107,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     sudo cp celery-supervisor.conf /etc/supervisor/conf.d/ckan-celery.conf
     
     # Choose appriopriate version
-    # sudo cp jetty /etc/default/jetty # On Ubuntu 12 & 14
-    # sudo cp jetty /etc/default/jetty8 # On Ubuntu 15
+    sudo cp jetty /etc/default/$JETTYV
     sudo cp /home/ckan/src/ckan/ckan/config/solr/schema.xml /etc/solr/conf/schema.xml
     sudo cp datapusher.apache2-4.conf /etc/apache2/sites-available/datapusher.conf
     sudo cp ckan.conf /etc/apache2/sites-available/000-ckan.conf
@@ -117,11 +118,8 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     export CKAN_INI=/etc/ckan/prod.ini
     echo 'export CKAN_INI=/etc/ckan/prod.ini' >> /home/ckan/.bashrc
 
-    # Fix for Ubuntu 14.04
-    sudo sh -c 'echo /usr/share/java/tomcat-coyote.jar >> /etc/jetty/start.config'
-
-    # Fix for Ubuntu 15
-    # sudo sh -c 'echo /usr/share/java/tomcat-coyote.jar >> /etc/jetty8/start.config'
+    # Fix for Ubuntu 14.04, TODO is it needed for 15, 17?
+    # sudo sh -c 'echo /usr/share/java/tomcat-coyote.jar >> /etc/$JETTYV/start.config'
 
     # open up port 8800 on Apache where the DataPusher accepts connections.
     # make sure this line appear only once in /etc/apache2/ports.conf.
@@ -142,8 +140,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
 
 ## Initialize DB
 
-    sudo service jetty start 
-    # sudo service jetty8 start # On Ubuntu 15
+    sudo service $JETTYV start 
     paster --plugin=ckan datastore set-permissions | sudo -u postgres psql --set ON_ERROR_STOP=1
     paster --plugin=ckan db init
     paster --plugin=ckanext-archiver archiver init
