@@ -63,16 +63,15 @@ It's advised to run script partly to handle errors that may come up due to diffe
     cd /home/ckan
     mkdir ~/.virtualenvs
     mkvirtualenv ckan -p /usr/bin/python2.7
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckan.git@release-v2.3.1#egg=ckan
+    pip install -e git+https://github.com/DanePubliczneGovPl/ckan.git@release-v2.3.5#egg=ckan
     pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-danepubliczne@develop#egg=ckanext-danepubliczne
     # TODO fork your own repo
 
 ### Extra plugins
 
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-qa@develop#egg=ckanext-qa
+    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-qa@danepubliczne#egg=ckanext-qa
     pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-archiver@danepubliczne#egg=ckanext-archiver
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-searchhistory@master#egg=ckanext-searchhistory
-    pip install -e git+https://github.com/open-data/ckanext-fluent@d3287d5097#egg=ckanext-fluent # TODO https://github.com/DanePubliczneGovPl/ckanext-danepubliczne/issues/124
+    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-searchhistory@danepubliczne#egg=ckanext-searchhistory
 
 ### Install pip dependencies
 
@@ -138,7 +137,10 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     paster datastore set-permissions | sudo -u postgres psql --set ON_ERROR_STOP=1
     # pip install --upgrade kombu # in case of errors with new python
-    paster db init
+    paster --plugin=ckan db init
+    paster --plugin=ckanext-archiver archiver init
+    paster --plugin=ckanext-report report initdb 
+    paster --plugin=ckanext-qa qa init
     paster --plugin=ckanext-danepubliczne init required
 
     # Register admin user and add sysadmins rights
