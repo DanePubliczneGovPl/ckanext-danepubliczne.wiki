@@ -15,11 +15,11 @@ It's advised to run script partly to handle errors that may come up due to diffe
     apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor npm
 
     # Install Oracle JDK
-    wget --no-check-certificate --no-cookies --header "Cookie: oraclelicense=accept-securebackup-cookie" http://download.oracle.com/otn-pub/java/jdk/8u31-b13/server-jre-8u31-linux-x64.tar.gz
+    wget --no-check-certificate --no-cookies --header "Cookie: oraclelicense=accept-securebackup-cookie" http://download.oracle.com/otn-pub/java/jdk/8u131-b11/d54c1d3a095b4ff2b6607d096fa80163/server-jre-8u131-linux-x64.tar.gz
     mkdir /opt/jdk
-    tar -zxvf server-jre-8u31-linux-x64.tar.gz -C /opt/jdk
-    update-alternatives --install /usr/bin/java java /opt/jdk/jdk1.8.0_31/bin/java 4108031
-    rm server-jre-8u31-linux-x64.tar.gz
+    tar -zxvf server-jre-8u131-linux-x64.tar.gz -C /opt/jdk
+    update-alternatives --install /usr/bin/java java /opt/jdk/jdk1.8.0_131/bin/java 4108131
+    rm server-jre-8u131-linux-x64.tar.gz
     
 
 ## Define users
@@ -35,10 +35,12 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
 ## Create dir structure
 
+    export JETTYV=`ls -d /var/log/jetty* | cut -d "/" -f 4`
+
     mkdir /var/log/ckan -m=775 # All logs go there [webserver, datapusher, celeryd]
     chown $LOCALUSER:ckan-logs /var/log/ckan
-    ln -s /var/log/jetty/ /var/log/ckan/solr-jetty
-    chmod 755 /var/log/jetty
+    ln -s /var/log/$JETTYV/ /var/log/ckan/solr-jetty
+    chmod 755 /var/log/$JETTYV
 
     mkdir /home/ckan
     chown $LOCALUSER:$LOCALUSER /home/ckan
@@ -63,22 +65,23 @@ It's advised to run script partly to handle errors that may come up due to diffe
     cd /home/ckan
     mkdir ~/.virtualenvs
     mkvirtualenv ckan -p /usr/bin/python2.7
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckan.git@release-v2.3.5#egg=ckan
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-danepubliczne@develop#egg=ckanext-danepubliczne
-    # TODO fork your own repo
 
-### Extra plugins
-
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-qa@danepubliczne#egg=ckanext-qa
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-archiver@danepubliczne#egg=ckanext-archiver
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-searchhistory@danepubliczne#egg=ckanext-searchhistory
+    pip install -e git+git@github.com:DanePubliczneGovPl/ckan.git@release-v2.3.5#egg=ckan
+    pip install -e git+git@github.com:DanePubliczneGovPl/ckanext-report@danepubliczne#egg=ckanext-report
+    pip install -e git+git@github.com:DanePubliczneGovPl/ckanext-archiver@danepubliczne#egg=ckanext-archiver    
+    pip install -e git+git@github.com:DanePubliczneGovPl/ckanext-qa@danepubliczne#egg=ckanext-qa
+    pip install -e git+git@github.com:DanePubliczneGovPl/ckanext-searchhistory@danepubliczne#egg=ckanext-searchhistory
+    pip install -e git+git@github.com:DanePubliczneGovPl/ckanext-danepubliczne@develop#egg=ckanext-danepubliczne
+    # TODO fork your own repo if you want to propose changes
 
 ### Install pip dependencies
 
     ln -s /home/$LOCALUSER/.virtualenvs/ckan/src /home/ckan/src    
     pip install -r /home/ckan/src/ckan/requirements.txt
-    pip install -r /home/ckan/src/ckanext-archiver/pip-requirements.txt
-    pip install -r /home/ckan/src/ckanext-qa/pip-requirements.txt
+    pip install -r /home/ckan/src/ckanext-archiver/requirements.txt
+
+    pip install -r /home/ckan/src/ckanext-archiver/dev-requirements.txt
+    pip install -r /home/ckan/src/ckanext-qa/dev-requirements.txt
     
 ## Install datapusher in separate virtual env
 
@@ -93,7 +96,6 @@ It's advised to run script partly to handle errors that may come up due to diffe
 :'Update config files residing in /home/ckan/src/ckanext-danepubliczne/config if you did not follow exactly this configuration'
 
     cd /home/ckan/src/ckanext-danepubliczne/config
-    sudo mkdir /etc/ckan
 
     cp dev.default.ini dev.ini
     rm template.ini 2>/dev/null
@@ -103,10 +105,10 @@ It's advised to run script partly to handle errors that may come up due to diffe
      
     cp celery-supervisor.conf celery-supervisor.dev.conf 
     echo "user=$LOCALUSER" >> celery-supervisor.dev.conf
-    sudo cp celery-supervisor.dev.conf /etc/supervisor/conf.d/ckan-celery.conf
+    sudo ln -s /home/ckan/src/ckanext-danepubliczne/config/celery-supervisor.dev.conf /etc/supervisor/conf.d/ckan-celery.conf
     
-    # sudo cp jetty /etc/default/jetty # On Ubuntu 12 & 14
-    # sudo cp jetty /etc/default/jetty8 # On Ubuntu 15
+    sudo cp /home/ckan/src/ckanext-danepubliczne/config/jetty /etc/default/$JETTYV
+    # With jetty9: set jetty.port=8983 in /etc/jetty9/start.ini
 
     sudo cp /home/ckan/src/ckan/ckan/config/solr/schema.xml /etc/solr/conf/schema.xml
     
@@ -114,11 +116,9 @@ It's advised to run script partly to handle errors that may come up due to diffe
     export CKAN_INI=/home/ckan/src/ckanext-danepubliczne/config/dev.ini
     echo 'export CKAN_INI=/home/ckan/src/ckanext-danepubliczne/config/dev.ini' >> /home/$LOCALUSER/.bashrc
     
-    # Fix for Ubuntu 14.04
-    sudo sh -c 'echo /usr/share/java/tomcat-coyote.jar >> /etc/jetty/start.config'
+    # Fix for Ubuntu 14.04, 15 (is it needed?)
+    # sudo sh -c 'echo /usr/share/java/tomcat-coyote.jar >> /etc/$JETTYV/start.config'
 
-    # Fix for Ubuntu 15 (TODO: is it really needed?)
-    # sudo sh -c 'echo /usr/share/java/tomcat-coyote.jar >> /etc/jetty8/start.config'
 
 ## Create database for CKAN & Datastore extension
 
@@ -130,8 +130,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
 ## Initialize data
 
-    sudo service jetty start
-    # sudo service jetty8 start # On Ubuntu 15
+    sudo service $JETTYV start
 
     cd /home/ckan/src/ckan
 
