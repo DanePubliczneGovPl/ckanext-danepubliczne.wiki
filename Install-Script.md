@@ -68,22 +68,13 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     mkdir ~/.virtualenvs
     mkvirtualenv ckan -p /usr/bin/python2.7
     pip install urllib3[secure]
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckan.git@release-v2.3.1#egg=ckan
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-danepubliczne@release/1.1.0#egg=ckanext-danepubliczne
+    pip install -e git+https://github.com/DanePubliczneGovPl/ckan.git@release-v2.3.5#egg=ckan
+    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-danepubliczne@master#egg=ckanext-danepubliczne
 
-### Extra plugins
-
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-qa@develop#egg=ckanext-qa
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-archiver@danepubliczne#egg=ckanext-archiver
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-searchhistory@master#egg=ckanext-searchhistory
-    pip install -e git+https://github.com/open-data/ckanext-fluent@d3287d5097#egg=ckanext-fluent # TODO https://github.com/DanePubliczneGovPl/ckanext-danepubliczne/issues/124
-
-### Install pip dependencies
+### Install pip dependencies and extra plugins
 
     ln -s /home/ckan/.virtualenvs/ckan/src /home/ckan/src    
-    pip install -r /home/ckan/src/ckan/requirements.txt
-    pip install -r /home/ckan/src/ckanext-archiver/pip-requirements.txt 
-    pip install -r /home/ckan/src/ckanext-qa/pip-requirements.txt
+    pip install -r /home/ckan/src/ckanext-danepubliczne/requirements-danepublicznegovpl.txt
     
 ## Install datapusher in separate virtual env
 
@@ -155,6 +146,9 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     # sudo service jetty8 start # On Ubuntu 15
     paster --plugin=ckan datastore set-permissions | sudo -u postgres psql --set ON_ERROR_STOP=1
     paster --plugin=ckan db init
+    paster --plugin=ckanext-archiver archiver init
+    paster --plugin=ckanext-qa qa init
+    paster --plugin=ckanext-report report initdb 
 
 ## Install piwik
 
