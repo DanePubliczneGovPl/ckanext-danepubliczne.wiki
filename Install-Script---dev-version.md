@@ -12,7 +12,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     sudo su
     apt-get update
-    apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor npm
+    apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor npm redis-server
 
     # Install Oracle JDK
     wget --no-check-certificate --no-cookies --header "Cookie: oraclelicense=accept-securebackup-cookie" http://download.oracle.com/otn-pub/java/jdk/8u131-b11/d54c1d3a095b4ff2b6607d096fa80163/server-jre-8u131-linux-x64.tar.gz
@@ -26,7 +26,6 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     export LOCALUSER=user # TODO change to your local account
 
-    adduser datapusher --system --no-create-home
     addgroup ckan-logs
     addgroup ckan-data
 
@@ -82,15 +81,9 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     pip install -r /home/ckan/src/ckanext-archiver/dev-requirements.txt
     pip install -r /home/ckan/src/ckanext-qa/dev-requirements.txt
+
+    pip install redis~=2.10
     
-## Install datapusher in separate virtual env
-
-    mkvirtualenv datapusher -p /usr/bin/python2.7
-
-    pip install -e git+https://github.com/DanePubliczneGovPl/datapusher@develop#egg=datapusher
-    pip install -r /home/$LOCALUSER/.virtualenvs/datapusher/src/datapusher/requirements.txt 
-    workon ckan
-
 ## Create config files [TODO na deweloperke]
 
 :'Update config files residing in /home/ckan/src/ckanext-danepubliczne/config if you did not follow exactly this configuration'
@@ -108,7 +101,10 @@ It's advised to run script partly to handle errors that may come up due to diffe
     sudo ln -s /home/ckan/src/ckanext-danepubliczne/config/celery-supervisor.dev.conf /etc/supervisor/conf.d/ckan-celery.conf
     
     sudo cp /home/ckan/src/ckanext-danepubliczne/config/jetty /etc/default/$JETTYV
-    # With jetty9: set jetty.port=8983 in /etc/jetty9/start.ini
+
+    # With Ubuntu 17/jetty9 the structure of code has changed so two tweaks are needed
+    # 1) set jetty.port=8983 in /etc/jetty9/start.ini
+    # 2) sudo ln -s /etc/solr/solr-jetty.xml /var/lib/jetty9/webapps/solr.xml
 
     sudo cp /home/ckan/src/ckan/ckan/config/solr/schema.xml /etc/solr/conf/schema.xml
     
@@ -135,7 +131,6 @@ It's advised to run script partly to handle errors that may come up due to diffe
     cd /home/ckan/src/ckan
 
     paster datastore set-permissions | sudo -u postgres psql --set ON_ERROR_STOP=1
-    # pip install --upgrade kombu # in case of errors with new python
     paster --plugin=ckan db init
     paster --plugin=ckanext-archiver archiver init
     paster --plugin=ckanext-report report initdb 
@@ -169,6 +164,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
     echo -n "Type enter and open new console to run this command" && read text
     cd /home/ckan/src/ckan
     npm install less nodewatch
+    # TODO install node
     ./bin/less
 
     # In the main console Run the dev server
