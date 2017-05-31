@@ -12,7 +12,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
 
     sudo su
     apt-get update
-    apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor npm redis-server
+    apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor npm libjpeg-dev redis-server
 
     # Install Oracle JDK
     wget --no-check-certificate --no-cookies --header "Cookie: oraclelicense=accept-securebackup-cookie" http://download.oracle.com/otn-pub/java/jdk/8u131-b11/d54c1d3a095b4ff2b6607d096fa80163/server-jre-8u131-linux-x64.tar.gz
@@ -100,7 +100,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
     echo "user=$LOCALUSER" >> celery-supervisor.dev.conf
     sudo ln -s /home/ckan/src/ckanext-danepubliczne/config/celery-supervisor.dev.conf /etc/supervisor/conf.d/ckan-celery.conf
     
-    sudo cp /home/ckan/src/ckanext-danepubliczne/config/jetty /etc/default/$JETTYV
+    sudo cp jetty /etc/default/$JETTYV
 
     # With Ubuntu 17/jetty9 the structure of code has changed so two tweaks are needed
     # 1) set jetty.port=8983 in /etc/jetty9/start.ini
@@ -113,7 +113,7 @@ It's advised to run script partly to handle errors that may come up due to diffe
     echo 'export CKAN_INI=/home/ckan/src/ckanext-danepubliczne/config/dev.ini' >> /home/$LOCALUSER/.bashrc
     
     # Fix for Ubuntu 14.04, 15 (is it needed?)
-    # sudo sh -c 'echo /usr/share/java/tomcat-coyote.jar >> /etc/$JETTYV/start.config'
+    # sudo sh -c "echo /usr/share/java/tomcat-coyote.jar >> /etc/$JETTYV/start.config"
 
 
 ## Create database for CKAN & Datastore extension
