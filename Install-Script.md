@@ -15,7 +15,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
 
     apt-get update
     apt-get -y install linux-headers-generic
-    apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor libffi-dev redis-server
+    apt-get -y install python-dev postgresql libpq-dev python-pip solr-jetty vim build-essential libxslt1-dev libxml2-dev git supervisor libffi-dev libjpeg-dev redis-server
     apt-get -y install apache2 libapache2-mod-wsgi # If using apache
 
     # Install Oracle JDK
@@ -61,23 +61,17 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     echo 'export WORKON_HOME=$HOME/.virtualenvs' >> /home/ckan/.bashrc
     echo 'source /usr/local/bin/virtualenvwrapper_lazy.sh' >> /home/ckan/.bashrc
 
-## Create virtual env for ckan, download all plugins
-   
-### CKAN + ckanext-danepubliczne
+## Install CKAN + ckanext-danepubliczne + plugin and dependencies
 
     su ckan
     cd /home/ckan
     mkdir ~/.virtualenvs
     mkvirtualenv ckan -p /usr/bin/python2.7
-    pip install urllib3[secure]
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckan.git@release-v2.3.5#egg=ckan
-    pip install -e git+https://github.com/DanePubliczneGovPl/ckanext-danepubliczne@master#egg=ckanext-danepubliczne
-
-### Install pip dependencies and extra plugins
-
+    
+    wget https://raw.githubusercontent.com/DanePubliczneGovPl/ckanext-danepubliczne/master/requirements-danepublicznegovpl.txt
+    pip install  -r requirements-danepublicznegovpl.txt
+  
     ln -s /home/ckan/.virtualenvs/ckan/src /home/ckan/src    
-    pip install -r /home/ckan/src/ckanext-danepubliczne/requirements-danepublicznegovpl.txt
-    pip install redis~=2.10 # TODO include in requirements
     
 ## Install datapusher in separate virtual env
 
@@ -112,6 +106,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     # With Ubuntu 17/jetty9 the structure of code has changed so two tweaks are needed
     # 1) set jetty.port=8983 in /etc/jetty9/start.ini
     # 2) sudo ln -s /etc/solr/solr-jetty.xml /var/lib/jetty9/webapps/solr.xml
+
     sudo cp /home/ckan/src/ckan/ckan/config/solr/schema.xml /etc/solr/conf/schema.xml
 
     sudo cp datapusher.apache2-4.conf /etc/apache2/sites-available/datapusher.conf
@@ -124,7 +119,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     echo 'export CKAN_INI=/etc/ckan/prod.ini' >> /home/ckan/.bashrc
 
     # Fix for Ubuntu 14.04, TODO is it needed for 15, 17?
-    # sudo sh -c 'echo /usr/share/java/tomcat-coyote.jar >> /etc/$JETTYV/start.config'
+    # sudo sh -c "echo /usr/share/java/tomcat-coyote.jar >> /etc/$JETTYV/start.config"
 
     # open up port 8800 on Apache where the DataPusher accepts connections.
     # make sure this line appear only once in /etc/apache2/ports.conf.
@@ -140,6 +135,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     sudo -u postgres psql -c "CREATE USER ckan WITH PASSWORD 'ckan';"
     sudo -u postgres createdb -O ckan ckan -E utf-8
 
+    # This DB should probably go on a separate server
     sudo -u postgres psql -c "CREATE USER datastore WITH PASSWORD 'datastore';"
     sudo -u postgres createdb -O ckan datastore -E utf-8
 
@@ -168,6 +164,7 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
 ## Start webserver, crons and others
 
     # Webserver
+    sudo a2enmod ssl proxy
     sudo apachectl restart
 
     # Celery tasks run by supervisor
@@ -190,10 +187,11 @@ Script should be run partly (in paragraphs) to add occasional keyboard input and
     # TODO open http://stats.danepubliczne.gov.pl and configure piwik
 
 ## Cleaning
-
+    
     # Lock password access & remove ckan from sudo
     sudo usermod --lock ckan
     sudo deluser ckan sudo
 
-
+    # Check logs for errors
+    tail -f /var/log/ckan/ckan.error.log 
    
